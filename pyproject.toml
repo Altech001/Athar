@@ -1,0 +1,25 @@
+[project]
+name = "juz-ama"
+version = "0.1.0"
+description = "Read-only Juz 'Amma audio catalog and playback API"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "boto3>=1.36,<2",
+    "fastapi>=0.122,<1",
+    "python-dotenv>=1,<2",
+    "quran-foundation-api>=0.17.0",
+    "sqlalchemy>=2.0,<2.1",
+    "sqlalchemy-libsql>=0.2,<1",
+    "uvicorn>=0.34,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pyrefly>=1,<2",
+    "types-boto3[s3]>=1.44,<2",
+]
+
+[tool.pyrefly]
+python-version = "3.13"
+project-includes = ["main.py", "juz_ama/**/*.py", "scripts/**/*.py", "tests/**/*.py"]

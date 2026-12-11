@@ -1,7 +1,7 @@
 # Juz 'Amma Audio API- Sheikh Noreen Tribute.
 
-A public, read-only FastAPI backend for Juz 'Amma audio (Surahs 78–114) and verse
-text for all 114 surahs. Users can search the audio catalog, stream recordings
+A public, read-only FastAPI backend for Quran audio (Surahs 1–114) and optional
+verse text. Users can search the audio catalog, stream recordings
 with seeking, or download MP3s for offline playback. R2, Turso, and Quran
 Foundation credentials are used only on the server.
 
@@ -25,6 +25,23 @@ Matching objects are verified and reused; conflicting objects are never overwrit
 Once all objects are verified, the CLI updates the catalog and its name search index
 in one SQLAlchemy transaction. Use `--upload-only` to stage audio without a database token,
 or `--audio-dir` to point to a different directory containing the same recordings.
+
+### Import Surahs 1–77
+
+`scripts/surahs.json` lists all 114 chapters. To add audio outside `Amma/`, stage
+Sheikh Noreen's Al-Duri via Abu 'Amr MP3s as `001.mp3` through `077.mp3` in
+`.local/full-audio/`. [MP3 Quran's reciter catalog](https://www.mp3quran.net/api/v3/reciters?language=eng)
+lists this narration if the Quran Central URLs in the manifest are unavailable.
+
+```sh
+uv run --locked python -m scripts.import_surahs --manifest scripts/surahs.json --dry-run
+uv run --locked python -m scripts.import_surahs --manifest scripts/surahs.json
+```
+
+This mode only uploads or verifies Surahs 1–77. The importer creates `quran_surahs`
+and `quran_surah_search_terms` and copies existing Amma rows and search terms on
+first import. It leaves the legacy tables in place for older deployments. For an
+empty database, also run the default `Amma/` import before starting the updated API.
 
 ## Run the API
 
@@ -76,7 +93,7 @@ and `pagination`. See [Verse Lookups](surah_verse.md) for credentials and paging
 
 `juz_ama/domain.py` holds the chapter and audio types. `juz_ama/application.py`
 defines the read-only catalog and audio interfaces used by the service.
-`juz_ama/database.py` maps the existing catalog tables with the SQLAlchemy ORM and
+`juz_ama/database.py` maps the full audio catalog with the SQLAlchemy ORM and
 uses libSQL for Turso or SQLite locally. `juz_ama/api.py` wires the catalog, R2,
 and Quran Foundation adapters to HTTP routes. Only the standalone
 `scripts/import_surahs.py` CLI writes storage or catalog data.

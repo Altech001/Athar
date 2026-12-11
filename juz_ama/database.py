@@ -18,9 +18,9 @@ class CatalogBase(DeclarativeBase):
 
 
 class SurahRecord(CatalogBase):
-    __tablename__ = "juz_amma_surahs"
+    __tablename__ = "quran_surahs"
     __table_args__ = (
-        CheckConstraint("number BETWEEN 78 AND 114"),
+        CheckConstraint("number BETWEEN 1 AND 114"),
         CheckConstraint("size_bytes > 0"),
     )
 
@@ -43,7 +43,7 @@ class SurahRecord(CatalogBase):
 
 
 class SearchTermRecord(CatalogBase):
-    __tablename__ = "juz_amma_search_terms"
+    __tablename__ = "quran_surah_search_terms"
 
     term: Mapped[str] = mapped_column(Text, primary_key=True)
     number: Mapped[int] = mapped_column(ForeignKey(SurahRecord.number), primary_key=True)
@@ -84,7 +84,7 @@ class SQLAlchemySurahCatalog:
             raise BackendUnavailable("Catalog unavailable") from error
 
     def get(self, number: int) -> Surah | None:
-        if not 78 <= number <= 114:
+        if not 1 <= number <= 114:
             return None
         try:
             with Session(self._engine) as session:

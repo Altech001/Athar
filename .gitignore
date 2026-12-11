@@ -15,3 +15,4 @@ wheels/
 !.env.example
 /Amma/
 /.local/
+.vercel
